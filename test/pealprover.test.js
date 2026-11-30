@@ -15,6 +15,7 @@ import {
   doProve,
   generateShorthand,
   bellIndex,
+  ROUNDS,
 } from '../js/pealprover.js';
 
 test('place notation includes implicit external places', () => {
@@ -29,7 +30,7 @@ test('bell symbols map to their correct positions', () => {
   });
 
   assert.equal(bellIndex('*'), -1);
-  assert.equal(bellIndex('B'), -1);
+  assert.equal(bellIndex('B'), 13);
 });
 
 test('cross and 16 advance a Minor row correctly', () => {
@@ -106,14 +107,14 @@ test('music matches exact and wildcard patterns', () => {
 
 const plainBob = (stage) => ({
   shorthand: 'P',
-  notation: ('-1' + '1234567890ET'[stage - 1]).repeat(stage / 2) + ',12',
+  notation: ('-1' + ROUNDS[stage - 1]).repeat(stage / 2) + ',12',
 });
 const calls = [
   { symbol: '/', notation: '14' },
   { symbol: ';', notation: '1234' },
 ];
 
-for (const stage of [8, 10, 12]) {
+for (const stage of [8, 10, 12, 14, 16]) {
   test('Plain Bob plain course on ' + stage + ' bells', () => {
     const { comp } = createComposition({
       stage,
@@ -131,7 +132,7 @@ for (const stage of [8, 10, 12]) {
     const length = 2 * stage * (stage - 1);
     assert.equal(rows.length, length);
     assert.equal(new Set(rows).size, length);
-    assert.equal(rows.at(-1), '1234567890ET'.slice(0, stage));
+    assert.equal(rows.at(-1), ROUNDS.slice(0, stage));
     assert.deepEqual(truth, [...Array(length - 1).fill(0), 1]);
   });
 }
@@ -415,4 +416,30 @@ test('rows store printable bell symbols and truth keys are readable', () => {
   const prover = new Prover();
   assert.equal(prover.checkRow(change), 0);
   assert.equal(prover.changes.get('2143658709TE'), 1);
+});
+
+for (const stage of [14, 16]) {
+  test('higher-stage Plain Bob full prove on ' + stage + ' bells', () => {
+    const rounds = ROUNDS.slice(0, stage);
+    const result = proveTouch(stage, [plainBob(stage)], 'P'.repeat(stage - 1), rounds);
+    assert.equal(result.status, 'Touch is true: ' + 2 * stage * (stage - 1) + ' changes');
+    assert.equal(result.courses, rounds + '\n');
+    assert.equal(result.music.find(({ pattern }) => pattern === rounds).count, 1);
+    assert.equal(result.falseness, null);
+  });
+}
+test('higher-stage place notation supports A through D and explicit lead ends', () => {
+  assert.equal(parsePlaces(16, 0, '1D').mask, 32769);
+  assert.equal(parsePlaces(16, 0, 'ABCD').mask, 61440);
+  assert.equal(parseMethod(14, 'Bz &-1').at(-1), 8193);
+});
+test('Cambridge Surprise Fourteen and Sixteen library notation proves a plain course', () => {
+  for (const [stage, notation] of [
+    [14, 'b &-3-4-25-36-47-58-69-70-8E-9T-0-E-T-A'],
+    [16, 'b &-3-4-25-36-47-58-69-70-8E-9T-0A-EB-T-A-B-C'],
+  ]) {
+    const result = proveTouch(stage, [{ shorthand: 'C', notation }], 'C'.repeat(stage - 1));
+    assert.equal(result.status, 'Touch is true: ' + 4 * stage * (stage - 1) + ' changes');
+    assert.equal(result.courses, ROUNDS.slice(0, stage) + '\n');
+  }
 });

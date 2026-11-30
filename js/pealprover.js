@@ -180,8 +180,7 @@ function doProve(composition, compositionText, userInputPatterns) {
     result.complete = true;
 
     if (length !== changes) {
-      result.status =
-        `Touch is true: ${length} changes (${(changes - length)} before last course end)`;
+      result.status = `Touch is true: ${length} changes (${changes - length} before last course end)`;
     } else {
       result.status = `Touch is true: ${length} changes`;
     }

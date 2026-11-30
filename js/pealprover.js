@@ -72,7 +72,7 @@ function doProve(composition, compositionText, userInputPatterns) {
   const prover = new Prover();
   let changes = 0;
 
-  let roundsAt = null;
+  let length = null;
   let falseAt = null;
 
   const music = new MusicBox();
@@ -94,7 +94,7 @@ function doProve(composition, compositionText, userInputPatterns) {
   function processRow(change) {
     changes++;
 
-    if (roundsAt !== null || falseAt !== null) {
+    if (length !== null || falseAt !== null) {
       return;
     }
 
@@ -106,7 +106,7 @@ function doProve(composition, compositionText, userInputPatterns) {
       falseAt = changes;
       result.falseness = prover.falseness;
     } else if (rowStatus === 1) {
-      roundsAt = changes;
+      length = changes;
     }
   }
 
@@ -174,31 +174,27 @@ function doProve(composition, compositionText, userInputPatterns) {
     result.courses += '\n';
   }
 
-  if (roundsAt !== null) {
+  if (length !== null) {
     result.trueTouch = true;
-    result.length = changes - roundsAt;
+    result.length = changes - length;
     result.complete = true;
 
-    if (roundsAt !== changes) {
+    if (length !== changes) {
       result.status =
-        'Touch is true: ' +
-        roundsAt +
-        ' changes (' +
-        (changes - roundsAt) +
-        ' before last course end)';
+        `Touch is true: ${length} changes (${(changes - length)} before last course end)`;
     } else {
-      result.status = 'Touch is true: ' + roundsAt + ' changes';
+      result.status = `Touch is true: ${length} changes`;
     }
   } else if (falseAt !== null) {
     result.complete = true;
     result.trueTouch = false;
     result.length = falseAt;
-    result.status = 'Touch is false after ' + falseAt + ' changes';
+    result.status = `Touch is false after ${falseAt} changes`;
   } else {
     result.complete = false;
     result.trueTouch = true;
     result.length = changes;
-    result.status = 'Incomplete touch (' + changes + ' changes)';
+    result.status = `Incomplete touch (${changes} changes)`;
   }
 
   result.music = music.patterns

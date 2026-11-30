@@ -67,7 +67,7 @@ document.getElementById('insertMethod').addEventListener('click', insertMethod);
 // Display a warning when you try to use half lead calls (not implemented yet)
 document.querySelectorAll('.callLocation').forEach((element) => {
   element.addEventListener('change', function () {
-    displayMessage('Half-lead calls are not implemented yet', 'warn');
+    displayMessage('Half-lead calls are not implemented yet', 'warning');
   });
 });
 
@@ -80,7 +80,7 @@ document.getElementById('generateShorthand').addEventListener('click', function 
   const mid = document.getElementById('methodList').firstElementChild?.id;
 
   if (!mid) {
-    displayMessage('No methods defined', 'warn');
+    displayMessage('No methods defined', 'warning');
     return;
   }
 
@@ -458,7 +458,7 @@ async function loadMethods(file) {
  * @param level
  * @param timeout
  */
-export const displayMessage = (message, level = 'danger', timeout = 2000) => {
+export const displayMessage = (message, level = 'danger', timeout = 3000) => {
   console.warn(message);
   const alert = document.getElementById('alert');
   clearTimeout(alertTimer);

@@ -180,9 +180,9 @@ function doProve(composition, compositionText, userInputPatterns) {
     result.complete = true;
 
     if (length !== changes) {
-      result.status = `Touch is true: ${length} changes (${changes - length} before last course end)`;
+      result.status = `${lengthName(length)} is true: ${length} changes (${changes - length} before last course end)`;
     } else {
-      result.status = `Touch is true: ${length} changes`;
+      result.status = `${lengthName(length)} is true: ${length} changes`;
     }
   } else if (falseAt !== null) {
     result.complete = true;
@@ -207,6 +207,18 @@ function doProve(composition, compositionText, userInputPatterns) {
 
   return result;
 }
+
+const lengthName = (length) => {
+  if (length > 4999) {
+    return 'Peal';
+  }
+
+  if (length >= 1250 && length < 1500) {
+    return 'Quarter Peal';
+  }
+
+  return 'Touch';
+};
 
 /**
  * Add some basic music (four bell runs)

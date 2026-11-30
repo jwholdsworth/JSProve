@@ -173,7 +173,7 @@ context('Actions', () => {
 
       // Assert
       cy.get('#results')
-        .should('contain.text', 'Touch is true: 1344 changes')
+        .should('contain.text', 'Quarter Peal is true: 1344 changes')
         .should('have.class', 'text-success');
     });
   });

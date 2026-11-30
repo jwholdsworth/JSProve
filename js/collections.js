@@ -211,5 +211,6 @@ export const collections = {
         },
       ],
     },
+    ...[14, 16].map((stage) => ({ stage: String(stage), collections: [] })),
   ],
 };

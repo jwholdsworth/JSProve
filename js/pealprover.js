@@ -1,7 +1,7 @@
 /* eslint-disable no-undef */
 'use strict';
 
-const MAX_STAGE = 12;
+const MAX_STAGE = 16;
 const ROUNDS = '1234567890ETABCD';
 
 const createComposition = (userInput) => {
@@ -323,7 +323,8 @@ class Change {
  * @param {string} name The bell name
  * @return {string} The bell index
  */
-const bellIndex = (name) => ROUNDS.slice(0, MAX_STAGE).indexOf(name);
+const bellIndex = (name) =>
+  typeof name === 'string' && name.length === 1 ? ROUNDS.indexOf(name) : -1;
 
 /**
  * Generate a row
@@ -419,7 +420,7 @@ function parseMicroSirilNotation(stage, group, notation) {
   c = group.charAt(0);
   if (group.charAt(group.length - 1) === 'z') {
     res = parsePlaces(stage, 0, group);
-    if (res.n !== res.length) {
+    if (res.n !== group.length - 1) {
       throw 'Bad method group: ' + group;
     }
     leadEnd = res.mask;
@@ -536,7 +537,7 @@ class Shorthand {
 
   ringToNextCall(call, callType, isSingle, change) {
     let moreLeads = true;
-    let tenorPosition = bellIndex(call);
+    let tenorPosition = ROUNDS.slice(0, this.stage).indexOf(call);
     // couldn't find index
     if (tenorPosition < 1) {
       call = call.toLowerCase();
@@ -792,6 +793,7 @@ class MusicBox {
 }
 
 export {
+  ROUNDS,
   bellIndex,
   parsePlaces,
   parseMethod,

@@ -31,7 +31,7 @@ const composition =
 
 const cases = [];
 for (const stage of [6, 8, 10, 12]) {
-  const notation = ('-1' + '1234567890ET'[stage - 1]).repeat(stage / 2) + ',12';
+  const notation = ('-1' + '1234567890ETABCD'[stage - 1]).repeat(stage / 2) + ',12';
   cases.push({
     name: 'Plain Bob ' + stage,
     stage,

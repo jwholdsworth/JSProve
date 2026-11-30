@@ -262,7 +262,7 @@ test('existing 5024 of Pitman’s four proves true with 109 changes of method', 
   const result = proveTouch(8, methods, composition);
   assert.equal(result.trueTouch, true);
   assert.equal(result.complete, true);
-  assert.equal(result.status, 'Touch is true: 5024 changes');
+  assert.equal(result.status, 'Peal is true: 5024 changes');
   assert.equal(result.com, 109);
 });
 

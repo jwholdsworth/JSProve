@@ -45,7 +45,7 @@ cases.push({
   stage: 8,
   methods,
   composition,
-  expected: 'Touch is true: 5024 changes',
+  expected: 'Peal is true: 5024 changes',
 });
 
 function measure(name, run, check, work) {

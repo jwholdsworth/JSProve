@@ -35,7 +35,6 @@ document
   .forEach((element) => new bootstrap.Tooltip(element));
 
 document.getElementById('closeAlert').addEventListener('click', function () {
-  clearTimeout(alertTimer);
   document.getElementById('alert').classList.remove('show');
 });
 
@@ -68,7 +67,7 @@ document.getElementById('insertMethod').addEventListener('click', insertMethod);
 // Display a warning when you try to use half lead calls (not implemented yet)
 document.querySelectorAll('.callLocation').forEach((element) => {
   element.addEventListener('change', function () {
-    displayMessage('Half-lead calls are not implemented yet');
+    displayMessage('Half-lead calls are not implemented yet', 'warn');
   });
 });
 
@@ -81,7 +80,7 @@ document.getElementById('generateShorthand').addEventListener('click', function 
   const mid = document.getElementById('methodList').firstElementChild?.id;
 
   if (!mid) {
-    displayMessage('No methods defined.');
+    displayMessage('No methods defined', 'warn');
     return;
   }
 
@@ -94,7 +93,7 @@ document.getElementById('generateShorthand').addEventListener('click', function 
       notation &&
       createMethod(shortcut, notation, parseInt(document.getElementById('methodRank').value, 10));
     if (!method) {
-      displayMessage('Invalid method.');
+      displayMessage(`Invalid method: ${notation}`, 'danger');
       return;
     }
     const comp = generateShorthand(
@@ -459,17 +458,11 @@ async function loadMethods(file) {
  * @param level
  * @param timeout
  */
-function displayMessage(message, level, timeout) {
+export const displayMessage = (message, level = 'danger', timeout = 2000) => {
   console.warn(message);
-  if (level === undefined) {
-    level = 'danger';
-  }
-  if (timeout === undefined) {
-    timeout = 2000;
-  }
   const alert = document.getElementById('alert');
   clearTimeout(alertTimer);
   alert.className = 'alert alert-' + level + ' show';
   document.querySelector('#alert div').textContent = message;
-  alertTimer = setTimeout(() => alert.classList.remove('show'), timeout + 600);
+  alertTimer = setTimeout(() => alert.classList.remove('show'), timeout);
 }

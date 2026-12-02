@@ -1,0 +1,47 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Prepare static site
+        run: |
+          mkdir -p _site
+          cp -r index.html favicon.svg css js lib _site/
+          short_sha="$(git rev-parse --short=7 HEAD)"
+          full_sha="$(git rev-parse HEAD)"
+          sed -i "s|href=\"https://github.com/jwholdsworth/JSProve\" id=\"buildVersion\">dev</a>|href=\"https://github.com/jwholdsworth/JSProve/commit/${full_sha}\" id=\"buildVersion\">${short_sha}</a>|" _site/index.html
+          grep -F "id=\"buildVersion\">${short_sha}</a>" _site/index.html
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    if: github.ref == 'refs/heads/master'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
